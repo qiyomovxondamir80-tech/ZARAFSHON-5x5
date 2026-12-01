@@ -4,7 +4,7 @@
   "display": "standalone",
   "name": "Zarafshon5×5",
   "orientation": "any",
-  "scope": "/",
+  "scope": "/ZARAFSHON-5x5/",
   "short_name": "Zarafshon",
   "start_url": "/",
   "theme_color": "#21301e",
