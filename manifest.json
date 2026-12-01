@@ -1,4 +1,4 @@
-{
+i{
   "background_color": "#313340",
   "dir": "ltr",
   "display": "standalone",
@@ -6,7 +6,7 @@
   "orientation": "any",
   "scope": "/ZARAFSHON-5x5/",
   "short_name": "Zarafshon",
-  "start_url": "/",
+  "start_url": "/ZARAFSHON-5x5/",
   "theme_color": "#21301e",
   "id": "Zarafshon-5x5",
   "description": "Zarafshon shahrida 5x5 futbol maydonlarini topish, ko‘rish va band qilish platformasi."
