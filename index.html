@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173b2d">
+<title>Zarafshon 5x5</title>
+<style>
+:root{--bg:#101b17;--card:#1b2a23;--card2:#20372b;--tx:#f4f7f3;--mut:#a9bdb0;--br:#30483b;--gold:#f5c451;--green:#28734e;--red:#b94a48}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Arial,sans-serif;padding-bottom:86px}
+header{background:linear-gradient(135deg,#173b2d,#10271e);padding:22px 17px 18px;position:sticky;top:0;z-index:4;border-bottom:1px solid var(--br)}
+.logo{font-size:23px;font-weight:900;color:var(--gold);letter-spacing:.3px}header p{margin:7px 0 0;color:#c4d7cb;font-size:13px}
+main{max-width:760px;margin:auto;padding:15px}.page{display:none}.page.active{display:block}
+h2{font-size:19px;margin:18px 0 12px}h3{font-size:16px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--br);padding:15px;border-radius:16px;margin-bottom:12px}
+.hero{background:linear-gradient(130deg,#24543d,#183628);padding:20px;border-radius:17px;margin:2px 0 22px}
+.hero small{color:#c6dfce}.hero strong{display:block;font-size:29px;color:var(--gold);margin:9px 0}
+.muted{color:var(--mut);font-size:13px;line-height:1.5}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 10px;border-radius:10px;border:1px solid #53675a;background:#26382e;color:white;font-size:15px}
+label{font-size:12px;color:var(--mut);font-weight:bold}
+button{font-family:inherit;cursor:pointer}.btn{border:0;background:var(--gold);color:#18251c;border-radius:10px;padding:12px 15px;font-weight:bold;font-size:14px}
+.btn.full{width:100%;margin-top:8px}.btn.green{background:var(--green);color:white}.btn.out{background:transparent;border:1px solid var(--gold);color:var(--gold)}.btn.red{background:var(--red);color:white}.btn.small{padding:8px 10px;font-size:12px}
+.tag{display:inline-block;background:#294735;color:#cce6d3;padding:5px 9px;border-radius:7px;font-size:11px;margin:5px 4px 0 0}
+.price{color:var(--gold);font-weight:bold;white-space:nowrap}.empty{text-align:center;padding:24px;color:var(--mut);font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;background:#192820;border-top:1px solid #385042;padding:8px 2px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{background:transparent;color:#c5d4c9;border:0;padding:5px 2px;font-size:10px;flex:1}nav button span{display:block;font-size:19px;margin-bottom:3px}nav button.active{color:var(--gold);font-weight:bold}
+.pageTitle{display:flex;align-items:center;justify-content:space-between;gap:8px}.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:14px}.modal.open{display:flex}.modalBox{background:var(--card);border:1px solid var(--br);border-radius:17px;padding:17px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.slots{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.slot{background:#26382e;border:1px solid var(--br);color:white;border-radius:9px;padding:10px 12px}.slot.selected{background:var(--green);border-color:var(--green)}.slot:disabled{opacity:.35;text-decoration:line-through}
+.notice{background:#4a3b18;color:#ffe7a0;padding:11px;border-radius:10px;font-size:13px;margin:10px 0}.hidden{display:none!important}
+@media(min-width:600px){main{padding:22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid .card{margin:0}}
+</style>
+</head>
+<body>
+<header><div class="logo">⚽ ZARAFSHON 5x5</div><p>Futbol vaqti! Jamoangni top va maydonga chiq!</p></header>
+<main>
+<section id="home" class="page active">
+ <div class="hero"><small>ZARAFSHON MINI FUTBOLI · 1 SOAT</small><strong>Maydoningni top!</strong><small>Stadion narxi va bo‘sh vaqtlar stadionga qarab farq qiladi.</small></div>
+ <h2>Bizning imkoniyatlar</h2>
+ <div class="grid">
+  <div class="card"><h3>🏟 Stadion band qilish</h3><p class="muted">Bo‘sh vaqtni top va maydonni band qil.</p><button class="btn" onclick="showPage('stadiums')">Stadionlarni ko‘rish</button></div>
+  <div class="card"><h3>👥 Jamoa topish</h3><p class="muted">Jamoangga futbolchi top yoki o‘yinga qo‘shil.</p><button class="btn" onclick="showPage('teams')">Jamoalarni ko‘rish</button></div>
+  <div class="card"><h3>⚽ Futbolchi bo‘lish</h3><p class="muted">O‘zingni futbolchi sifatida e’lon qil.</p><button class="btn" onclick="showPage('players')">Futbolchilar</button></div>
+ </div>
+ <h2>Zarafshon stadionlari</h2><div id="homeFields"></div>
+</section>
+
+<section id="stadiums" class="page">
+ <div class="pageTitle"><h2>🏟 Stadionlar</h2></div>
+ <input id="fieldSearch" placeholder="Stadion nomi yoki manzilini qidirish">
+ <div id="fieldList"></div>
+</section>
+
+<section id="teams" class="page">
+ <h2>👥 Jamoalar</h2>
+ <div class="card"><h3>Jamoaga futbolchi kerakmi?</h3><input id="teamName" placeholder="Jamoa nomi"><input id="teamCount" type="number" min="1" max="10" placeholder="Nechta futbolchi kerak?"><button class="btn full" onclick="createTeam()">E’lon yaratish</button></div>
+ <div id="teamList"></div>
+</section>
+
+<section id="players" class="page">
+ <h2>⚽ Futbolchilar</h2>
+ <div class="card"><h3>Futbolchi sifatida e’lon berish</h3><label>O‘yin pozitsiyasi</label><select id="playerPos"><option>Hujumchi</option><option>Himoyachi</option><option>Darvozabon</option><option>Universal</option></select><button class="btn full" onclick="createPlayer()">E’lon berish</button><p class="muted">Ism va telefon profilingizdan olinadi. Avval tizimga kiring.</p></div>
+ <div id="playerList"></div>
+</section>
+
+<section id="bookings" class="page"><h2>📅 Mening bronlarim</h2><div id="bookingList"></div></section>
+
+<section id="profile" class="page"><div id="profileContent"></div></section>
+</main>
+
+<nav>
+ <button class="active" data-page="home" onclick="showPage('home',this)"><span>🏠</span>Bosh sahifa</button>
+ <button data-page="stadiums" onclick="showPage('stadiums',this)"><span>🏟</span>Stadion</button>
+ <button data-page="teams" onclick="showPage('teams',this)"><span>👥</span>Jamoa</button>
+ <button data-page="players" onclick="showPage('players',this)"><span>⚽</span>Futbolchi</button>
+ <button data-page="profile" onclick="showPage('profile',this)"><span>👤</span>Profil</button>
+</nav>
+
+<div class="modal" id="bookingModal"><div class="modalBox">
+ <div class="row"><h3 id="modalFieldName">Stadion</h3><button class="btn out small" onclick="closeBooking()">Yopish ✕</button></div>
+ <p id="modalFieldPrice" class="muted"></p><label>Sana</label><input id="bookingDate" type="date">
+ <label>Bo‘sh vaqtni tanlang</label><div id="slotList" class="slots"></div>
+ <button class="btn green full" onclick="sendBooking()">Bron so‘rovini yuborish</button>
+ <p class="muted">To‘lov hozircha stadion egasi bilan o‘zaro kelishiladi. Bron egasi tasdiqlagandan keyin kuchga kiradi.</p>
+</div></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,addDoc,getDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* Firebase Console -> Project settings -> Your apps ma'lumotlarini shu yerga kiriting */
+const firebaseConfig = {
+ apiKey:"YOUR_API_KEY",
+ authDomain:"YOUR_PROJECT_ID.firebaseapp.com",
+ projectId:"YOUR_PROJECT_ID",
+ appId:"YOUR_APP_ID"
+};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n||0).toLocaleString("uz-UZ")+" so‘m";
+const dateKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const val=id=>$(id).value.trim();
+const hourLabel=h=>String(h%24).padStart(2,"0")+":00";
+const configured=!firebaseConfig.apiKey.startsWith("YOUR_")&&!firebaseConfig.projectId.startsWith("YOUR_");
+let auth,db,currentUser=null,profile=null,isAdmin=false,selectedField=null,selectedTime=null,authMode="login";
+let fields=[],teams=[],players=[],myBookings=[],incoming=[],applications=[];
+let unsubs=[];
+if(configured){const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);startFirebase();}
+else { $("homeFields").innerHTML='<div class="notice">Firebase sozlanmagan. Ilovaning dizaynini ko‘rish mumkin, ammo hisob, bron va e’lonlar ishlashi uchun Firebase ma’lumotlarini kiriting.</div>'; }
+
+window.showPage=(id,button)=>{
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(button)button.classList.add("active");
+ window.scrollTo(0,0);renderProfile();
+};
+function requireLogin(){if(!configured){alert("Avval Firebase sozlamalarini kiriting.");return false}if(!currentUser){alert("Davom etish uchun Profil bo‘limidan ro‘yxatdan o‘ting yoki kiring.");showPage("profile");return false}return true;}
+function listen(ref,cb){return onSnapshot(ref,s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),e=>console.error(e));}
+function startFirebase(){
+ unsubs.push(listen(collection(db,"fields"),v=>{fields=v;renderFields();}));
+ unsubs.push(listen(collection(db,"teams"),v=>{teams=v;renderTeams();}));
+ unsubs.push(listen(collection(db,"players"),v=>{players=v;renderPlayers();}));
+ onAuthStateChanged(auth,async user=>{
+  unsubs.forEach(fn=>fn());unsubs=[];
+  currentUser=user;profile=null;isAdmin=false;myBookings=[];incoming=[];applications=[];
+  if(user){
+   try{const p=await getDoc(doc(db,"users",user.uid));profile=p.exists()?p.data():null;const a=await getDoc(doc(db,"admins",user.uid));isAdmin=a.exists();}catch(e){console.error(e)}
+   unsubs.push(listen(query(collection(db,"bookings"),where("uid","==",user.uid)),v=>{myBookings=v;renderBookings();}));
+   unsubs.push(listen(query(collection(db,"bookings"),where("ownerUid","==",user.uid)),v=>{incoming=v;renderProfile();}));
+   unsubs.push(listen(isAdmin?collection(db,"apps"):query(collection(db,"apps"),where("uid","==",user.uid)),v=>{applications=v;renderProfile();}));
+  }
+  renderProfile();renderBookings();
+ });
+}
+function renderFields(){
+ const q=($("fieldSearch")?.value||"").toLowerCase();
+ const list=fields.filter(f=>(f.name+" "+f.address).toLowerCase().includes(q));
+ const html=list.length?list.map(f=>fieldCard(f)).join(""):'<div class="empty">Hozircha stadionlar qo‘shilmagan. Stadion egasi ariza yuborishi mumkin.</div>';
+ $("fieldList").innerHTML=html;$("homeFields").innerHTML=list.slice(0,3).map(f=>fieldCard(f)).join("")||'<div class="empty">Stadionlar ro‘yxati tez orada paydo bo‘ladi.</div>';
+}
+function fieldCard(f){return `<div class="card"><div class="row"><div><h3>${esc(f.name)}</h3><div class="muted">📍 ${esc(f.address)}</div></div><div class="price">${money(f.price)}</div></div><span class="tag">${esc(f.info||"Mini futbol maydoni")}</span><span class="tag">🕒 ${hourLabel(Number(f.open||8))}–${hourLabel(Number(f.close||23))}</span><p>📞 <a style="color:var(--gold)" href="tel:${esc(f.phone)}">${esc(f.phone)}</a></p><button class="btn green" onclick="openBooking('${esc(f.id)}')">Vaqt band qilish</button></div>`;}
+$("fieldSearch").addEventListener("input",renderFields);
+
+window.openBooking=id=>{
+ if(!requireLogin())return;
+ selectedField=fields.find(f=>f.id===id);if(!selectedField)return;
+ selectedTime=null;$("modalFieldName").textContent=selectedField.name;$("modalFieldPrice").textContent=money(selectedField.price)+" / soat";
+ $("bookingDate").min=dateKey(new Date());$("bookingDate").value=dateKey(new Date());
+ $("bookingModal").classList.add("open");renderSlots();
+};
+window.closeBooking=()=>{$("bookingModal").classList.remove("open");selectedField=null;selectedTime=null;};
+$("bookingDate").addEventListener("change",renderSlots);
+function renderSlots(){
+ if(!selectedField)return;
+ const d=$("bookingDate").value,now=new Date(),today=dateKey(now)===d,open=Number(selectedField.open||8),close=Number(selectedField.close||23);
+ $("slotList").innerHTML="";
+ for(let h=open;h<close;h++){
+  const t=hourLabel(h),b=document.createElement("button");b.className="slot";b.textContent=t;
+  const past=today&&h<=now.getHours();
+  b.disabled=past;
+  b.onclick=()=>{selectedTime=t;document.querySelectorAll(".slot").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");};
+  $("slotList").appendChild(b);
+ }
+}
+window.sendBooking=async()=>{
+ if(!requireLogin()||!selectedField)return;
+ const d=$("bookingDate").value,t=selectedTime;
+ if(!d||!t){alert("Sana va vaqtni tanlang.");return}
+ if(d<dateKey(new Date())){alert("O‘tgan sanaga bron qilib bo‘lmaydi.");return}
+ const id=selectedField.id+"_"+d+"_"+t.replace(":","");
+ const slotRef=doc(db,"slots",id),bookingRef=doc(db,"bookings",id);
+ try{
+  await runTransaction(db,async tx=>{
+   const existing=await tx.get(slotRef);if(existing.exists())throw new Error("Bu vaqt allaqachon band qilingan.");
+   tx.set(slotRef,{fid:selectedField.id,date:d,time:t,uid:currentUser.uid,ownerUid:selectedField.ownerUid,createdAt:serverTimestamp()});
+   tx.set(bookingRef,{fid:selectedField.id,field:selectedField.name,ownerUid:selectedField.ownerUid,uid:currentUser.uid,name:profile?.name||currentUser.email,phone:profile?.phone||"",date:d,time:t,price:Number(selectedField.price),status:"Kutilmoqda",createdAt:serverTimestamp()});
+  });
+  closeBooking();showPage("bookings");alert("Bron so‘rovi yuborildi. Stadion egasi javobini kuting.");
+ }catch(e){alert(e.message||"Bron amalga oshmadi.");}
+};
+window.createTeam=async()=>{
+ if(!requireLogin())return;const name=val("teamName"),count=Number($("teamCount").value);
+ if(!name||!Number.isInteger(count)||count<1||count>10){alert("Jamoa nomi va 1–10 oralig‘ida futbolchi sonini kiriting.");return}
+ try{await addDoc(collection(db,"teams"),{name,count,uid:currentUser.uid,phone:profile?.phone||"",createdAt:serverTimestamp()});$("teamName").value="";$("teamCount").value="";alert("Jamoa e’loni joylandi.");}catch(e){alert(e.message)}
+};
+window.createPlayer=async()=>{
+ if(!requireLogin())return;
+ try{await addDoc(collection(db,"players"),{name:profile?.name||currentUser.email,phone:profile?.phone||"",pos:$("playerPos").value,uid:currentUser.uid,createdAt:serverTimestamp()});alert("Futbolchi e’loni joylandi.");}catch(e){alert(e.message)}
+};
+function renderTeams(){$("teamList").innerHTML=teams.length?teams.map(t=>`<div class="card"><h3>👥 ${esc(t.name)}</h3><p class="muted">${esc(t.count)} nafar futbolchi kerak</p><p>📞 <a style="color:var(--gold)" href="tel:${esc(t.phone)}">${esc(t.phone||"Telefon ko‘rsatilmagan")}</a></p>${t.uid===currentUser?.uid?`<button class="btn red small" onclick="deleteListing('teams','${t.id}')">O‘chirish</button>`:""}</div>`).join(""):'<div class="empty">Hozircha jamoa e’lonlari yo‘q.</div>';}
+function renderPlayers(){$("playerList").innerHTML=players.length?players.map(p=>`<div class="card"><h3>⚽ ${esc(p.name)}</h3><span class="tag">${esc(p.pos)}</span><p>📞 <a style="color:var(--gold)" href="tel:${esc(p.phone)}">${esc(p.phone||"Telefon ko‘rsatilmagan")}</a></p>${p.uid===currentUser?.uid?`<button class="btn red small" onclick="deleteListing('players','${p.id}')">O‘chirish</button>`:""}</div>`).join(""):'<div class="empty">Hozircha futbolchi e’lonlari yo‘q.</div>';}
+window.deleteListing=async(c,id)=>{if(!confirm("E’lon o‘chirilsinmi?"))return;try{await deleteDoc(doc(db,c,id));}catch(e){alert(e.message)}};
+function renderBookings(){
+ $("bookingList").innerHTML=!currentUser?'<div class="empty">Bronlarni ko‘rish uchun Profil orqali kiring.</div>':myBookings.length?myBookings.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(b=>`<div class="card"><h3>${esc(b.field)}</h3><p class="muted">📅 ${esc(b.date)} · 🕒 ${esc(b.time)}</p><p>${money(b.price)}</p><span class="tag">${esc(b.status)}</span>${b.status==="Kutilmoqda"?`<button class="btn red small" onclick="cancelBooking('${b.id}')">Bekor qilish</button>`:""}</div>`).join(""):'<div class="empty">Hozircha bronlaringiz yo‘q.</div>';
+}
+window.cancelBooking=async id=>{
+ if(!confirm("Bronni bekor qilmoqchimisiz?"))return;
+ try{const b=await getDoc(doc(db,"bookings",id));if(!b.exists()||b.data().uid!==currentUser.uid)throw new Error("Bron topilmadi yoki sizga tegishli emas.");await deleteDoc(doc(db,"bookings",id));await deleteDoc(doc(db,"slots",id));}catch(e){alert(e.message)}
+};
+function renderProfile(){
+ const box=$("profileContent");if(!box)return;
+ if(!configured){box.innerHTML='<h2>👤 Profil</h2><div class="notice">Firebase sozlanmaguncha ro‘yxatdan o‘tish ishlamaydi.</div>';return}
+ if(!currentUser){
+  box.innerHTML=`<h2>👤 ${authMode==="reg"?"Ro‘yxatdan o‘tish":"Profilga kirish"}</h2><div class="card">${authMode==="reg"?'<input id="regName" placeholder="Ismingiz"><input id="regPhone" type="tel" placeholder="+998 90 123 45 67">':""}<input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Parol (kamida 6 belgi)"><button class="btn green full" onclick="authenticate()">${authMode==="reg"?"Hisob yaratish":"Kirish"}</button><button class="btn out full" onclick="toggleAuth()">${authMode==="reg"?"Hisobim bor — kirish":"Yangi hisob yaratish"}</button></div>`;return;
+ }
+ const mine=fields.filter(f=>f.ownerUid===currentUser.uid);
+ let h=`<h2>👤 ${esc(profile?.name||currentUser.email)}</h2><div class="card"><p class="muted">${esc(currentUser.email)} · ${esc(profile?.phone||"Telefon kiritilmagan")}</p>${isAdmin?'<span class="tag">Administrator</span>':""}${mine.length?'<span class="tag">Stadion egasi</span>':""}<button class="btn out full" onclick="logout()">Chiqish</button></div>`;
+ if(incoming.length)h+='<h2>📥 Kelgan bronlar</h2>'+incoming.map(b=>`<div class="card"><h3>${esc(b.field)}</h3><p class="muted">${esc(b.date)} · ${esc(b.time)}</p><p>👤 ${esc(b.name)} · ${esc(b.phone)}</p><span class="tag">${esc(b.status)}</span>${b.status==="Kutilmoqda"?`<button class="btn green small" onclick="bookingDecision('${b.id}','Tasdiqlandi')">Tasdiqlash</button> <button class="btn red small" onclick="bookingDecision('${b.id}','Rad etildi')">Rad etish</button>`:""}</div>`).join("");
+ h+='<h2>🏟 Stadionimni qo‘shish</h2><div class="card"><input id="ownerFieldName" placeholder="Stadion nomi"><input id="ownerPhone" type="tel" placeholder="Telefon (+998...)"><input id="ownerAddress" placeholder="Manzil, Zarafshon"><input id="ownerPrice" type="number" min="1" placeholder="Bir soatlik narx (so‘m)"><label>Ochilish va yopilish vaqti</label><div class="row"><select id="ownerOpen">'+hourOptions(8)+'</select><select id="ownerClose">'+hourOptions(23)+'</select></div><textarea id="ownerInfo" placeholder="Maydon haqida qisqacha ma’lumot"></textarea><button class="btn green full" onclick="submitFieldApplication()">Ariza yuborish</button></div>';
+ const ownApps=applications.filter(a=>a.uid===currentUser.uid);
+ if(ownApps.length)h+='<h3>Mening arizalarim</h3>'+ownApps.map(a=>`<div class="card">${esc(a.name)} <span class="tag">Ko‘rib chiqilmoqda</span></div>`).join("");
+ if(isAdmin)h+='<h2>🔐 Administrator paneli</h2><h3>Yangi stadion arizalari</h3>'+(applications.length?applications.map(a=>`<div class="card"><h3>${esc(a.name)}</h3><p class="muted">${esc(a.address)} · ${esc(a.phone)}</p><p>${money(a.price)} · ${hourLabel(a.open)}–${hourLabel(a.close)}</p><button class="btn green small" onclick="approveApplication('${a.id}')">Tasdiqlash</button> <button class="btn red small" onclick="rejectApplication('${a.id}')">Rad etish</button></div>`).join(""):'<div class="empty">Yangi arizalar yo‘q.</div>');
+ box.innerHTML=h;
+}
+function hourOptions(selected){let s="";for(let h=6;h<=24;h++)s+=`<option value="${h}" ${h===selected?"selected":""}>${hourLabel(h)}</option>`;return s;}
+window.toggleAuth=()=>{authMode=authMode==="reg"?"login":"reg";renderProfile();};
+window.authenticate=async()=>{
+ try{
+  const email=val("email"),password=$("password").value;
+  if(authMode==="reg"){
+   const name=val("regName"),phone=val("regPhone");if(!name||!phone){alert("Ism va telefon raqamini kiriting.");return}
+   const cred=await createUserWithEmailAndPassword(auth,email,password);
+   await setDoc(doc(db,"users",cred.user.uid),{name,phone,createdAt:serverTimestamp()});
+  }else await signInWithEmailAndPassword(auth,email,password);
+ }catch(e){alert(e.message)}
+};
+window.logout=()=>signOut(auth);
+window.submitFieldApplication=async()=>{
+ const a={name:val("ownerFieldName"),phone:val("ownerPhone"),address:val("ownerAddress"),price:Number($("ownerPrice").value),open:Number($("ownerOpen").value),close:Number($("ownerClose").value),info:val("ownerInfo"),uid:currentUser.uid};
+ if(!a.name||!a.phone||!a.address||!a.price||a.price<1||a.close<=a.open){alert("Maydonlarni to‘g‘ri to‘ldiring. Yopilish vaqti ochilishdan keyin bo‘lsin.");return}
+ try{await addDoc(collection(db,"apps"),{...a,createdAt:serverTimestamp()});alert("Ariza yuborildi. Administrator tekshiradi.");renderProfile();}catch(e){alert(e.message)}
+};
+window.approveApplication=async id=>{
+ const a=applications.find(x=>x.id===id);if(!a)return;
+ try{const {id:unused,...data}=a;await addDoc(collection(db,"fields"),{...data,ownerUid:a.uid,createdAt:serverTimestamp()});await deleteDoc(doc(db,"apps",id));}catch(e){alert(e.message)}
+};
+window.rejectApplication=async id=>{if(!confirm("Ariza rad etilsinmi?"))return;try{await deleteDoc(doc(db,"apps",id));}catch(e){alert(e.message)}};
+window.bookingDecision=async(id,status)=>{
+ try{const ref=doc(db,"bookings",id),snap=await getDoc(ref);if(!snap.exists()||snap.data().ownerUid!==currentUser.uid)throw new Error("Bu bronni boshqarish huquqi yo‘q.");await (await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")).updateDoc(ref,{status});}catch(e){alert(e.message)}
+};
+renderFields();renderTeams();renderPlayers();renderBookings();renderProfile();
+</script>
+</body>
+</html>
