@@ -11,11 +11,7 @@
   "theme_color": "#21301e",
   "icons": [
     {
-      "src": "file_00000000743482109816cd151d1b466b.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
+    
       "src": "zarafshon-5x5-icon-512-new.png",
       "sizes": "512x512",
       "type": "image/png"
